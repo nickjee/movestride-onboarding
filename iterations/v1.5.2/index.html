@@ -1345,7 +1345,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   gap:var(--gap)!important;margin:var(--spacing) 0 0!important;
   grid-template-columns:minmax(0,1fr)
 }
-#phone .ms-footer .ms-metrics[data-columns="2"]{grid-template-columns:minmax(max-content,1.14fr) minmax(max-content,1fr)}
+#phone .ms-footer .ms-metrics[data-columns="2"]{grid-template-columns:repeat(2,minmax(max-content,1fr))}
 #phone .ms-footer .ms-metrics[data-columns="3"]{grid-template-columns:repeat(3,max-content);justify-content:space-between;padding-right:4px}
 #phone .ms-metrics.ms-private{visibility:hidden!important}
 #phone .ms-metrics .ms-stat{display:block;white-space:nowrap;text-align:left;color:var(--ms-result);font-variant-numeric:tabular-nums}
@@ -1356,6 +1356,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   display:inline-block;letter-spacing:.05px;line-height:1.13!important;font-size:var(--size,var(--figure))!important;
   color:var(--ms-result);transform:skewX(-10deg);transform-origin:0 100%
 }
+/* Anchor the slant to the same guide as the caption. Units keep the original spacing. */
+#phone .ms-footer .ms-metrics[data-columns="1"] .ms-stat {text-align:center}
+#phone .ms-footer .ms-metrics[data-columns="1"] .pp-fig:not(:has(+ .pp-unit)) {transform-origin:center}
+#phone .ms-footer .ms-metrics[data-columns="2"] .ms-stat:last-child {text-align:right}
+#phone .ms-footer .ms-metrics[data-columns="2"] .ms-stat:last-child .pp-fig:not(:has(+ .pp-unit)) {transform-origin:right top}
 #phone .ms-footer .ms-metrics .pp-unit:not(:empty){
   margin-left:5px!important;font:600 var(--unit)/1 var(--font-cond)!important;color:var(--ms-unit)!important
 }
