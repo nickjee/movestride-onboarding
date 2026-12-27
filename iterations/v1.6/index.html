@@ -1746,7 +1746,7 @@ html[data-mode=dark],html[data-mode=dark] body{background:#16171c}
    const txt=nodes(footer,'span').find(x=>x.textContent.trim()===label);
    if(txt)txt.remove();
    for(const child of [...footer.childNodes]) if(child.nodeType===3)child.remove();
-   for(const [key,text] of [['vPaid',label],['vFree',label.replace('Share ','Preview ')],['vGate','PRO']]){
+   for(const [key,text] of [['vPaid',label],['vFree',label],['vGate','PRO']]){
      const n=document.createElement('span');n.className=key;n.textContent=text;footer.append(n);
    }
    footer.dataset.monthName=label;
@@ -1780,7 +1780,7 @@ html[data-mode=dark],html[data-mode=dark] body{background:#16171c}
    const gate=phone.matches('.mo-MF,.mo-MX');
    for(const a of nodes(phone,'.vExport')){
      const text=a.dataset.monthName;
-     a.setAttribute('aria-label',gate?text.replace('Share ','Preview ')+'. Sharing requires Pro':text);
+     a.setAttribute('aria-label',gate?text+'. Export requires Pro':text);
    }
  };
  sync();
@@ -2709,9 +2709,11 @@ html,body{background:#eef1f5!important}
 .pm-record i{width:40px;display:grid;place-items:center}
 .pm-record i svg{width:34px;height:34px}
 #phone .pm-year-frame{position:relative}
-#phone .pm-year-locked .ms-year{filter:blur(3px);opacity:.8;pointer-events:none;user-select:none}
+#phone .pm-year-locked .ms-year-wrap{padding-bottom:36px!important}
+#phone .pm-year-locked .pm-year-frame{margin-top:14px}
+#phone .pm-year-locked .ms-year{row-gap:44px;filter:blur(3px);opacity:.8;pointer-events:none;user-select:none}
 #phone .pm-year-locked .ms-year .ms-rest{transform:scale(1.35)}
-#phone .pm-year-locked .ms-year-help{display:none!important}
+#phone .pm-year-locked :is(.ms-year-help,.vExport){display:none!important}
 #phone .pm-year-frame .pm-unlock-grid{inset:0;width:100%;height:100%}
 #phone .pm-year-frame .pm-unlock-grid:focus-visible{outline:none}
 #phone .pm-year-frame .pm-unlock-grid:focus-visible span{outline:3px solid var(--p-accent);outline-offset:4px}
@@ -3102,10 +3104,10 @@ function selectMonth(m){
  const poster=calendar.querySelector('.vExport');
  poster.style.setProperty('display',n(m)&&!locked(month(m))?'flex':'none','important');
  list.classList.toggle('pm-with-export',poster.style.display!=='none');
- poster.querySelector('.vFree').textContent='Preview '+m;
- poster.querySelector('.vPaid').textContent='Share '+m;
- poster.dataset.monthName='Share '+m;
- poster.setAttribute('aria-label',(P.pro()?'Share ':'Preview ')+m);
+ const label='Share '+m;
+ poster.querySelectorAll('.vFree,.vPaid').forEach(el=>el.textContent=label);
+ poster.dataset.monthName=label;
+ poster.setAttribute('aria-label',P.pro()?label:label+'. Export requires Pro');
  calendar.dataset.selected=m;
 }
 function openMonth(m,animate=false){
