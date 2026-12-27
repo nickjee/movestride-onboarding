@@ -2666,7 +2666,6 @@ html,body{background:#eef1f5!important}
 #phone .pm-member .pm-link{margin:-3px 0 0}
 
 #phone .vProfile .ms,#phone .vProfile .well:has([data-pw="restore"]){display:none!important}
-#phone .pm-year-row .ms-month-name{color:var(--p-ink);text-decoration:none}
 #phone .pm-sheet .pm-close:focus:not(:active),#phone .pm-sheet:focus{outline:none!important;box-shadow:none}
 #phone .pm-sheet .pm-close:focus-visible{outline:2px solid var(--p-accent)}
 #phone .pm-sheet:focus{outline:0!important}
@@ -2685,7 +2684,6 @@ html,body{background:#eef1f5!important}
 .pm-sheet[data-kind=third] h2{font-size:27px}
 #phone .pm-sheet h2{letter-spacing:-1.2px}
 [data-mode=dark] #phone .ms-month.ms-current{background:#233855!important}
-[data-mode=dark] #phone .pm-year-row .ms-month-name,[data-mode=dark] #phone .pm-year-row .ms-month-count{color:#eef5ff!important}
 [data-mode=dark] #phone .ms-year-poster .ms-month.ms-current{background:transparent!important}
 #phone #pwtoast{pointer-events:none}
 
@@ -2710,16 +2708,13 @@ html,body{background:#eef1f5!important}
 .pm-record span{margin-left:auto;color:var(--p-sub)}
 .pm-record i{width:40px;display:grid;place-items:center}
 .pm-record i svg{width:34px;height:34px}
-#phone .pm-year-locked .ms-year,#phone .pm-year-locked .ms-year-help,.pm-year-sample[hidden]{display:none!important}
-.pm-year-row{--day-size:14px;--dot-size:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pm-year-row .ms-month{min-height:120px}
-.pm-year-sample{color:var(--p-ink);font:540 15px Inter}
-.pm-year-offer{padding:26px 18px 10px;background:var(--p-pale);border-radius:22px;text-align:center;margin-top:26px}
-.pm-year-offer h2{font:750 25px/1.1 Inter;letter-spacing:-.8px;margin:0}
-.pm-year-offer .pm-overline{display:flex;align-items:center;justify-content:center;gap:6px}
-.pm-year-offer p{color:var(--p-sub);font-size:15px;line-height:1.4;margin:12px 0}
-#phone .pm-year-offer .pm-link{background:transparent}
-#phone .pm-year-offer .pm-primary{margin-top:15px}
+#phone .pm-year-frame{position:relative}
+#phone .pm-year-locked .ms-year{filter:blur(3px);opacity:.8;pointer-events:none;user-select:none}
+#phone .pm-year-locked .ms-year .ms-rest{transform:scale(1.35)}
+#phone .pm-year-locked .ms-year-help{display:none!important}
+#phone .pm-year-frame .pm-unlock-grid{inset:0;width:100%;height:100%}
+#phone .pm-year-frame .pm-unlock-grid:focus-visible{outline:none}
+#phone .pm-year-frame .pm-unlock-grid:focus-visible span{outline:3px solid var(--p-accent);outline-offset:4px}
 
 #phone .pm-poster-days{display:grid!important;grid-template-columns:repeat(7,1fr)!important;grid-template-rows:repeat(var(--rows),1fr)!important;grid-auto-rows:auto!important;height:190px!important;gap:0!important;align-items:center;justify-items:center;font:620 13px Inter;color:#646573}
 #phone .pm-poster-days span{display:grid;place-items:center}
@@ -2767,7 +2762,7 @@ const steps=[
  ['Upgrade triggers',[
  ['loglimit','Workout 11','You’ve used the 10 free logs. Choose a plan to record another workout.'],
  ['archive','Previous months','Scroll back through the calendar. Tap Unlock October to explore the archive.'],
- ['year','Yearly calendar','Preview your year and choose Unlock yearly calendar.'],
+ ['year','Yearly calendar','Tap Unlock yearly calendar on the blurred grid to see plans.'],
  ['limit','Fourth card export','Save or share a new card after using all three free exports.'],
  ['poster','Monthly poster','Choose Save or Share to see the plans.'],
  ['annual','Yearly poster','Choose Save or Share to see the plans.']]],
@@ -2981,7 +2976,7 @@ phone.addEventListener('click',ev=>{
 
 
 (()=>{
-const P=window.P,{icon:I,state,btn}=P,code=P.prefix;
+const P=window.P,{icon:I,state}=P,code=P.prefix;
 const Q=s=>document.querySelector('#s-'+code+'_'+s);
 const calendar=Q('CM [data-sid="CM"]'),list=calendar.querySelector('.mlist'),year=Q('C6 [data-sid="C6"]'),grid=year.querySelector('.ms-year');
 const sections=[...list.querySelectorAll('[data-month]')],month=m=>sections.find(s=>s.dataset.month===m);
@@ -3134,20 +3129,24 @@ list.addEventListener('scroll',()=>{
  const focus=sections.find(s=>s.offsetTop+s.offsetHeight>pos);
  if(focus&&focus.dataset.month!==selected)selectMonth(focus.dataset.month);
 },{passive:true});
-const sample=document.createElement('div');sample.className='pm-cal pm-year-sample';
-grid.before(sample);
+// Keep the real 12-month grid in both states, with the lock outside the blur.
+const yearFrame=document.createElement('div');
+yearFrame.className='pm-year-frame';
+const yearLock=document.createElement('button');
+yearLock.type='button';
+yearLock.className='pm-unlock-grid';
+yearLock.dataset.local='';
+yearLock.dataset.action='year';
+yearLock.innerHTML='<span>'+I('LockKeyhole',17)+'Unlock yearly calendar</span>';
+grid.before(yearFrame);
+yearFrame.append(grid,yearLock);
 function paintYear(){
  const free=!P.pro();
  grid.inert=free;
  year.classList.toggle('pm-year-locked',free);
- sample.hidden=!free;
- if(!free)return;
- const months=[...grid.querySelectorAll('.ms-month')].slice(8,11).map(m=>m.cloneNode(true));
- sample.innerHTML=`<div class="pm-year-row" inert></div><div class="pm-year-offer"><div class="pm-overline">${I('LockKeyhole',14)} Pro preview</div><h2>Your year in motion</h2><p>${records().length} workouts across ${sections.filter(s=>records(s).length).length} ${sections.filter(s=>records(s).length).length===1?'month':'months'}. Explore the full year and open any workout with Pro.</p>${btn('year','Unlock yearly calendar','pm-primary')}${btn('toMonth','Back to monthly','pm-link')}</div>`;
- sample.querySelector('.pm-year-row').append(...months);
- sample.querySelectorAll('a').forEach(a=>{a.removeAttribute('href');a.removeAttribute('data-cv');a.removeAttribute('data-open-month')});
+ yearLock.hidden=!free;
 }
-P.actions.year=()=>P.offer('year',{success:()=>current===code+'_C6'?paintYear():P.go('C6'),cancel:()=>P.go('CM')});P.actions.toMonth=()=>P.go('CM');
+P.actions.year=()=>P.offer('year',{success:()=>current===code+'_C6'?paintYear():P.go('C6')});
 let requested;
 phone.addEventListener('click',e=>{const a=e.target.closest('[data-open-month]');if(a)requested=a.dataset.openMonth;},true);
 P.calendar=(id,prior)=>{
