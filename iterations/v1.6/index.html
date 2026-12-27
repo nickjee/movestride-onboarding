@@ -2700,7 +2700,11 @@ html,body{background:#eef1f5!important}
 #phone .pm-unlock-grid[hidden]{display:none}
 #phone .pm-unlock-grid span{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 21px;border-radius:24px;background:var(--p-ink);color:var(--p-surface);box-shadow:0 5px 16px #09122322}
 #phone .pm-unlock-grid:active span{transform:scale(.97)}
-#phone .pm-scrolling .pm-last{padding:5px 0 6px;text-align:center}
+#phone .pm-archive-lock{width:max-content;left:50%;right:auto;bottom:40px;transform:translateX(-50%);border-radius:28px}
+#phone .pm-archive-lock span{height:56px;border-radius:28px;font-size:16px;letter-spacing:-.3px;padding:0 22px}
+#phone .pm-archive-lock:focus-visible{outline:3px solid var(--p-accent);outline-offset:3px}
+#phone .pm-sheet[data-kind=records]:has([data-action=historyLog]){padding-bottom:40px}
+#phone .pm-sheet[data-kind=records]:has([data-action=historyLog]) .pm-record{height:54px}
 @media(prefers-reduced-motion:reduce){#phone .pm-scrolling .pm-day-grid{transition:none}}
 #phone .pm-cal .pm-link{margin:10px 0;width:100%;justify-content:center;border:none;font-size:15px;color:var(--p-accent);background:var(--p-bg);border-radius:14px}
 .pm-records{margin:18px 0 4px;max-height:570px;overflow-y:auto}
@@ -2723,7 +2727,9 @@ html,body{background:#eef1f5!important}
 #phone .pm-show-example :is(.ms-year-head,.pm-year-frame>.ms-year){display:none!important}
 #phone .pm-show-example .pm-year-frame{margin-top:0}
 #phone .pm-show-example .pm-year-actions{position:static;transform:none;margin-top:18px}
-#phone .pm-example-head{display:flex;justify-content:space-between;align-items:center;padding:0 6px;height:64px;color:var(--p-sub);font:600 16px/1.2 Inter,system-ui}
+#phone .pm-my-year{margin:0 auto 0 11px;font:650 14px/1.2 Inter,system-ui;color:var(--p-sub)}
+#phone .pm-example-head{display:flex;justify-content:space-between;align-items:center;padding:0 13px;height:51px;margin:0 0 13px;background:var(--p-pale);border-radius:13px;color:var(--p-accent);font:630 15px/1.2 Inter,system-ui}
+#phone .pm-show-example .pm-example-head strong{font-size:20px;color:var(--p-accent);letter-spacing:-.55px}
 #phone .pm-example-head strong{font-size:24px;letter-spacing:-.8px;color:var(--p-ink);font-weight:760}
 #phone .pm-example-day,#phone .pm-example-day>*{display:grid;place-items:center;width:14px!important;height:14px!important;line-height:0}
 #phone #year-example .ms-month-name{color:var(--p-ink)}
@@ -2772,7 +2778,7 @@ const I=(n,z=20)=>icons[n].replace('width="20" height="20"','width="'+z+'" heigh
 const steps=[
  ['Upgrade triggers',[
  ['loglimit','Workout 11','You’ve used the 10 free logs. Choose a plan to record another workout.'],
- ['archive','Previous months','Scroll back through the calendar. Tap Unlock October to explore the archive.'],
+ ['archive','Previous months','Scroll between September and October. Unlock past months gives access to the whole calendar archive.'],
  ['year','Yearly calendar','Preview a sample year anytime, or unlock your own year with Pro.'],
  ['limit','Card 11','You’ve used all 10 free cards. Choose Save or Share on a new card to see plans.'],
  ['poster','Monthly poster','Choose Save or Share to see the plans.'],
@@ -2781,7 +2787,7 @@ const steps=[
  ['nine','9 of 10 logs','Tap + and select Run. Continue without a photo, then use the sample stats. Your tenth workout saves for free.'],
  ['ten','10 workouts saved','Tap + to try logging again. You can still open your existing cards.'],
  ['month','Current month','Scroll to the month above November to find the locked archive.'],
- ['grace','Day 30 of access','Open October on the last day of introductory calendar access.'],
+ ['spanning','No time limit','Nine workouts span October and November. Log the tenth for free at any time.'],
  ['exports','Card 10','Save or share your tenth card for free. You can export it again at no cost.']]],
  ['Checkout and profile',[
  ['checkout','Choose a plan','Compare monthly, yearly and lifetime access. Confirm a plan to see its status in Profile.'],
@@ -2794,12 +2800,10 @@ const steps=[
  ['billing','Billing issue','Resolve a failed renewal or simulate the end of billing grace.'],
  ['expired','Expired plan','Try purchasing again without a second trial.']]]];
 const allSteps=steps.flatMap(x=>x[1]),q=new URLSearchParams(location.search);
-const f=q.get('flow'),chosen=allSteps.find(x=>x[0]===({before:'nine',third:'loglimit',next:'ten'}[f]||f))||allSteps[0];
+const f=q.get('flow'),chosen=allSteps.find(x=>x[0]===({before:'nine',third:'loglimit',next:'ten',grace:'spanning'}[f]||f))||allSteps[0];
 const [flowName,label,help]=chosen, prefix='C';
-const logDemo=['nine','ten','loglimit'].includes(flowName);
-const firstLog=logDemo?'2026-10-01':flowName==='grace'?'2026-10-22':flowName==='archive'?'2026-10-21':'2026-09-02';
-const dayNumber=1+(Date.parse('2026-11-20')-Date.parse(firstLog))/86400000;
-const state={flow:flowName,logDemo,logs:logDemo?9:40,dayNumber,grace:dayNumber<=30,plan:flowName==='lifetime'?'l':'y',member:({trial:'MT',pro:'MP',lifetime:'ML',cancelled:'MC',billing:'MB',expired:'MX'})[flowName]||'MF'};
+const logDemo=['nine','ten','loglimit','spanning'].includes(flowName);
+const state={flow:flowName,logDemo,logs:logDemo?9:40,plan:flowName==='lifetime'?'l':'y',member:({trial:'MT',pro:'MP',lifetime:'ML',cancelled:'MC',billing:'MB',expired:'MX'})[flowName]||'MF'};
 const P=window.P={state,icon:I,pro:()=>!['MF','MX'].includes(state.member),go(s){const id=prefix+'_'+s;history.replaceState(null,'','#'+id);show(id)},prefix};
 const create=(tag,cls,html,parent=document.body)=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;parent.append(el);return el};
 const base=location.href.split(/[?#]/)[0],url=f=>base+'?flow='+f;
@@ -2881,22 +2885,19 @@ function sticker(sport){
 }
 P.sticker=sticker;
 function artwork(k){
- if(k==='archive'){
-   const sample=[...document.querySelectorAll('#s-C_CM .mlist [data-month="'+ctx.month+'"] a[data-cv]')].slice(0,5);
-   if(sample.length)return '<div class="pm-stampstrip">'+sample.map(a=>'<span>'+a.getAttribute('aria-label').split(' · ')[0]+(a.querySelector('svg')?.outerHTML||'')+'</span>').join('')+'</div>'
- }
  return '<div class="pm-art">'+['Run','Swim','HYROX'].map(s=>'<i>'+sticker(s)+'</i>').join('')+'</div>'
 }
 const offers={
  loglimit:['Keep logging workouts','You’ve used all '+FREE_LIMIT+' free logs. With Pro, you can record as many workouts as you like.'],
- year:['Your full year in motion','Explore every month of 2026 and turn your year of workouts into a poster.'],
+ archive:['Unlock past months','Explore every past month with Pro. You can always open individual workouts for free.'],
+ year:['Unlock your year','See your own workouts across all 12 months and share your 2026 calendar.'],
  limit:['Keep sharing your cards','You’ve used all '+FREE_LIMIT+' free cards. Get Pro to save and share unlimited workout cards.'],
  poster:['Share your month','Save your monthly poster or send it to friends. You can always preview it for free.'],
  annual:['Share your year','Turn your year of workouts into a poster you can save or send to friends.'],
  profile:['Unlock MoveStride Pro','Keep logging workouts, explore every month and share your progress.']};
 function offer(){
  const k=ctx.kind;
- const [title,description]=k==='archive'?['Revisit '+ctx.month,'Open your '+ctx.month+' calendar with Pro. Your individual workout records stay free.']:offers[k];
+ const [title,description]=offers[k];
  const trial=eligible();
  sheet(title,`<div class="pm-hero">${artwork(k)}<div class="pm-overline">MoveStride Pro</div><h2>${title}</h2><p>${description}</p></div>
  <div class="pm-benefits">${[['Activity','Unlimited workout logs'],['CalendarDays','Past months and the full year'],['Share2','Unlimited card and poster exports']].map(([ic,t])=>'<div>'+I(ic,18)+t+'</div>').join('')}</div>
@@ -2959,7 +2960,7 @@ P.profile=()=>{
  const full=P.pro();
  const primary=next?btn('resumeTask',next+I('ArrowRight',17),'pm-primary'):m==='ML'?btn('goHome','Back to activity','pm-primary'):'';
  area.innerHTML=`<div class="pm-member-title"><h3>${name}</h3><span>${status}</span></div><p>${note}</p>${state.activated&&full?'<div role="status" class="pm-activated">'+I('CircleCheck',17)+state.activated+'</div>':''}${primary}${m!=='ML'?btn('membership',full?m==='MB'?'Update payment':'Manage plan':m==='MX'?'Get Pro again':'Explore Pro',primary?'pm-link':'pm-primary'):''}${!full?btn('memberRestore','Restore purchases','pm-link'):''}`;
- if(state.logDemo||['grace','archive'].includes(flowName)){for(const el of page.querySelectorAll('.t-meta'))if(el.textContent.startsWith('Joined '))el.textContent=state.logDemo?'Joined Oct 1, 2026':flowName==='grace'?'Joined Oct 22, 2026':'Joined Oct 21, 2026'}
+ if(state.logDemo)for(const el of page.querySelectorAll('.t-meta'))if(el.textContent.startsWith('Joined '))el.textContent='Joined Oct 1, 2026';
  page.querySelectorAll('.pp-fig').forEach((x,i)=>{if(i===1)x.textContent=String(state.activeDays??state.logs);if(i===2)x.textContent=String(state.logs)});
 };
 function selectPlan(plan){
@@ -2997,7 +2998,18 @@ const n=m=>records(month(m)).length;
 let selected='November';
 const currentMonth=list.dataset.startmonth||'November';
 const earlier=sections.slice(0,sections.indexOf(month(currentMonth)));
-const locked=s=>earlier.includes(s)&&!P.pro()&&!state.grace;
+const locked=s=>earlier.includes(s)&&!P.pro();
+function unlockButton(action,label){
+ const button=document.createElement('button');
+ button.type='button';button.className='pm-unlock-grid';button.dataset.local='';
+ button.dataset.action=action;button.hidden=true;
+ button.innerHTML='<span>'+I('LockKeyhole',17)+label+'<small class="vGate">PRO</small></span>';
+ return button;
+}
+// One persistent footer action covers the whole archive, including two visible months.
+const archiveLock=unlockButton('month','Unlock past months');
+archiveLock.classList.add('pm-archive-lock');
+calendar.querySelector('.vExport').after(archiveLock);
 const historyButton=document.createElement('button');
 historyButton.type='button';historyButton.dataset.local='';historyButton.dataset.action='history';
 historyButton.className='pm-record-link';historyButton.setAttribute('aria-label','All workout records');
@@ -3010,15 +3022,6 @@ for(const [index,s] of sections.entries()){
  const days=s.children[2];
  days.classList.add('pm-day-grid');
  daysByMonth.set(s,days);
- const m=s.dataset.month;
- if(earlier.includes(s)){
-   const lock=document.createElement('button');
-   lock.type='button';lock.className='pm-unlock-grid';lock.dataset.local='';
-   lock.dataset.action='month';lock.dataset.calendarMonth=m;
-   lock.innerHTML='<span>'+I('LockKeyhole',17)+'Unlock '+m+'</span>';
-   lock.setAttribute('aria-label','Unlock '+m+' with Pro');lock.hidden=true;
-   s.append(lock);
- }
  if(index>0){
    const previous=sections[index-1].dataset.month,shortcut=document.createElement('button');
    shortcut.type='button';shortcut.dataset.local='';shortcut.className='pm-prior';
@@ -3026,11 +3029,6 @@ for(const [index,s] of sections.entries()){
    shortcut.setAttribute('aria-label','Previous month, '+previous);shortcut.innerHTML=I('ChevronDown',17);
    s.append(shortcut);
  }
-}
-if(state.flow==='grace'){
- const note=document.createElement('p');note.className='pm-last';
- note.textContent='Today is your last day of free archive access.';
- month(currentMonth).append(note);
 }
 for(const view of [calendar,year]){
  const tab=view.querySelector('.vTabs').lastElementChild;
@@ -3041,13 +3039,17 @@ function openHistory(){
  const [date,activity]=x.getAttribute('aria-label').split(' · ');
  return `<a href="${x.getAttribute('href')}" data-cv="${x.dataset.cv}" class="pm-record"><i>${x.querySelector('svg')?.outerHTML||P.sticker(activity)}</i><b>${activity||'Workout'}</b><span>${date}</span>${I('ChevronRight',17)}</a>`
  }).join('');
- P.sheet('Workout history',`<div class="pm-overline">Free on every plan</div><h2>Workout history</h2><p>Open any saved workout.</p><div class="pm-records">${rows}</div>`,{close:P.hide,kind:'records'});
+ const freeToLog=!P.pro()&&state.logs<FREE_LIMIT;
+ const note=freeToLog?state.logs+' of '+FREE_LIMIT+' free logs used · No time limit':'Open any saved workout.';
+ const add=freeToLog?P.btn('historyLog','Log a workout','pm-primary'):'';
+ P.sheet('Workout history',`<div class="pm-overline">Free on every plan</div><h2>Workout history</h2><p>${note}</p><div class="pm-records">${rows}</div>${add}`,{close:P.hide,kind:'records'});
  document.querySelector('.pm-records').addEventListener('click',e=>{
  const a=e.target.closest('a');if(!a)return;
  e.preventDefault();window.cvStart=+a.dataset.cv;P.hide();P.go(a.hash.slice(3));
  })
 }
 P.actions.history=openHistory;
+P.actions.historyLog=()=>{P.hide();P.go('LF3')};
 function chips(place,nodes){
  const group=new Map;
  for(const a of nodes){
@@ -3101,19 +3103,16 @@ function refreshLocks(){
    const lock=locked(s),days=daysByMonth.get(s);
    s.classList.toggle('pm-blurred',lock);
    days.inert=lock;
-   const button=s.querySelector('.pm-unlock-grid');
-   button.hidden=!lock;
-   if(lock){
-     button.style.top=days.offsetTop+'px';
-     button.style.height=days.offsetHeight+'px';
-   }
  }
 }
 function selectMonth(m){
  selected=m;
  const poster=calendar.querySelector('.vExport');
- poster.style.setProperty('display',n(m)&&!locked(month(m))?'flex':'none','important');
- list.classList.toggle('pm-with-export',poster.style.display!=='none');
+ const showUnlock=locked(month(m));
+ const showShare=!showUnlock&&n(m)>0;
+ archiveLock.hidden=!showUnlock;
+ poster.style.setProperty('display',showShare?'flex':'none','important');
+ list.classList.toggle('pm-with-export',showShare||showUnlock);
  const label='Share '+m;
  poster.querySelectorAll('.vFree,.vPaid').forEach(el=>el.textContent=label);
  poster.dataset.monthName=label;
@@ -3130,10 +3129,10 @@ function openMonth(m,animate=false){
 }
 P.openMonth=openMonth;
 P.actions.previousMonth=b=>openMonth(b.dataset.prior,true);
-P.actions.month=b=>{
- const m=b.dataset.calendarMonth;
- if(!locked(month(m)))return openMonth(m);
- P.offer('archive',{month:m,count:n(m),success:()=>openMonth(m),cancel:()=>openMonth(m)});
+P.actions.month=()=>{
+ const m=selected;
+ if(!locked(month(m)))return;
+ P.offer('archive',{month:m,success:()=>openMonth(m)});
 };
 list.addEventListener('scroll',()=>{
  if(current!==code+'_CM')return;
@@ -3144,12 +3143,8 @@ list.addEventListener('scroll',()=>{
 // Keep the real 12-month grid in both states, with the lock outside the blur.
 const yearFrame=document.createElement('div');
 yearFrame.className='pm-year-frame';
-const yearLock=document.createElement('button');
-yearLock.type='button';
-yearLock.className='pm-unlock-grid';
-yearLock.dataset.local='';
-yearLock.dataset.action='year';
-yearLock.innerHTML='<span>'+I('LockKeyhole',17)+'Unlock yearly calendar<small class="vGate">PRO</small></span>';
+const yearLock=unlockButton('year','Unlock my year');
+yearLock.hidden=false;
 const yearActions=document.createElement('div');
 yearActions.className='pm-year-actions';
 const previewLink=document.createElement('button');
@@ -3165,6 +3160,10 @@ example.hidden=true;
 grid.before(yearFrame);
 yearActions.append(yearLock,previewLink);
 yearFrame.append(grid,example,yearActions);
+const personal=document.createElement('span');
+personal.className='pm-my-year';
+personal.textContent='My year';
+year.querySelector('.ms-year-head').firstElementChild.after(personal);
 
 // This example is independent of workout records, navigation and poster data.
 function buildExample(){
@@ -3358,13 +3357,16 @@ show=id=>{
  P.log(current,from);P.calendar(current,from);
  if(current.endsWith('_PF1'))P.profile();
 };
-if(state.logDemo){
+if(flow==='spanning'){
+ P.go('CM');
+ P.actions.history();
+}else if(state.logDemo){
  if(flow!=='nine')P.addRecord('');
  P.go(flow==='nine'?'U00':'U07');
  if(flow==='loglimit')P.offerLog();
-}else if(['archive','month','grace','year','poster','annual'].includes(flow)){
- P.go(({archive:'CM',month:'CM',grace:'CM',year:'C6',poster:'MP',annual:'YP'})[flow]);
- if(flow==='archive')P.openMonth('October');
+}else if(['archive','month','year','poster','annual'].includes(flow)){
+ P.go(({archive:'CM',month:'CM',year:'C6',poster:'MP',annual:'YP'})[flow]);
+ if(flow==='archive')P.openMonth('September');
  if(flow==='year'&&new URLSearchParams(location.search).get('sample')==='1')P.actions.sampleYear();
 }else if(['exports','limit'].includes(flow))P.go('U09');
 else{
